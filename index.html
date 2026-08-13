@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Amazon Bedrock prompt optimization demo">
+  <title>Prompt Optimizer | Amazon Bedrock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Prompt Optimizer home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span>Prompt Optimizer</span>
+      <span class="product">Amazon Bedrock</span>
+    </a>
+    <div class="top-actions">
+      <span class="status"><i></i><span id="connectionLabel">Checking Bedrock</span></span>
+      <button class="icon-button" id="themeButton" title="Toggle theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42M7.06 16.94l-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
+      </button>
+      <button class="icon-button" id="helpButton" title="About this demo" aria-label="About this demo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.64 1.87C12.57 11.5 12 12 12 13m0 3h.01"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">PROMPT WORKBENCH</p>
+        <h1>Turn rough instructions into <span>reliable prompts.</span></h1>
+        <p>Analyze and rewrite a prompt for a specific foundation model, then inspect exactly what improved.</p>
+      </div>
+      <div class="intro-stat">
+        <span>Workspace</span>
+        <strong>Customer support triage</strong>
+        <small><i></i> Draft autosaved</small>
+      </div>
+    </section>
+
+    <nav class="workflow-tabs" aria-label="Prompt optimization type">
+      <button class="active" data-workflow="simple">
+        <strong>Simple</strong>
+        <span>Fast single-model rewrite</span>
+      </button>
+      <button data-workflow="advanced">
+        <strong>Advanced</strong>
+        <span>Evaluation-driven · up to 5 models</span>
+      </button>
+    </nav>
+
+    <section class="settings-bar simple-workflow" aria-label="Optimization settings">
+      <label>
+        <span>Target model</span>
+        <div class="select-wrap">
+          <select id="modelSelect">
+            <option value="amazon.nova-pro-v1:0">Amazon Nova Pro</option>
+            <option value="amazon.nova-lite-v1:0">Amazon Nova Lite</option>
+            <option value="amazon.nova-micro-v1:0">Amazon Nova Micro</option>
+            <option value="anthropic.claude-3-haiku-20240307-v1:0">Claude 3 Haiku</option>
+            <option value="meta.llama3-70b-instruct-v1:0">Llama 3 70B Instruct</option>
+            <option value="mistral.mistral-large-2402-v1:0">Mistral Large</option>
+          </select>
+          <svg viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg>
+        </div>
+      </label>
+      <div class="setting-divider"></div>
+      <label class="mode-setting">
+        <span>Optimization mode</span>
+        <div class="segmented" role="group" aria-label="Optimization mode">
+          <button class="active" data-mode="quality">Quality</button>
+          <button data-mode="balanced">Balanced</button>
+          <button data-mode="concise">Concise</button>
+        </div>
+      </label>
+      <div class="settings-meta">
+        <span>Region</span>
+        <strong id="regionLabel">us-east-1</strong>
+      </div>
+    </section>
+
+    <section class="workspace simple-workflow">
+      <article class="editor-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="step">01</span>
+            <h2>Original prompt</h2>
+          </div>
+          <button class="text-button" id="exampleButton">
+            <svg viewBox="0 0 24 24"><path d="M4 7h12M4 12h16M4 17h10"/></svg>
+            Load example
+          </button>
+        </div>
+        <div class="editor">
+          <textarea id="promptInput" spellcheck="false" aria-label="Original prompt">Review this customer support ticket and tell me what team should handle it and how urgent it is.
+
+Ticket: {{ticket_text}}</textarea>
+          <div class="editor-footer">
+            <span><b id="wordCount">22</b> words · <b id="tokenCount">29</b> est. tokens</span>
+            <button class="icon-button small" id="clearButton" title="Clear prompt" aria-label="Clear prompt">
+              <svg viewBox="0 0 24 24"><path d="m3 6 18 0M8 6V4h8v2m3 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="variables">
+          <span>Detected variable</span>
+          <code>{{ticket_text}}</code>
+        </div>
+        <button class="primary-button" id="optimizeButton">
+          <svg viewBox="0 0 24 24"><path d="m12 3 1.2 4.8L18 9l-4.8 1.2L12 15l-1.2-4.8L6 9l4.8-1.2L12 3Zm6 11 .7 2.3L21 17l-2.3.7L18 20l-.7-2.3L15 17l2.3-.7L18 14Z"/></svg>
+          <span>Optimize prompt</span>
+          <kbd>⌘ ↵</kbd>
+        </button>
+      </article>
+
+      <article class="result-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="step accent">02</span>
+            <h2>Optimized prompt</h2>
+          </div>
+          <span class="result-badge" id="sourceBadge">Ready</span>
+        </div>
+        <div class="result-empty" id="emptyState">
+          <div class="spark-icon">
+            <svg viewBox="0 0 32 32"><path d="m16 3 2.1 8.9L27 14l-8.9 2.1L16 25l-2.1-8.9L5 14l8.9-2.1L16 3Z"/></svg>
+          </div>
+          <h3>Your optimized prompt will appear here</h3>
+          <p>Bedrock analyzes intent, structure, context, constraints, and output format.</p>
+          <div class="analysis-preview">
+            <span><i></i> Clear role &amp; objective</span>
+            <span><i></i> Explicit constraints</span>
+            <span><i></i> Structured output</span>
+          </div>
+        </div>
+        <div class="result-content hidden" id="resultContent">
+          <div class="score-row">
+            <div class="score-ring"><strong id="scoreValue">91</strong><span>/100</span></div>
+            <div><span>Prompt quality</span><strong id="scoreChange">+34 points</strong></div>
+            <div class="metric"><span>Clarity</span><strong id="clarityValue">96%</strong></div>
+            <div class="metric"><span>Structure</span><strong id="structureValue">93%</strong></div>
+          </div>
+          <div class="optimized-text" id="optimizedText"></div>
+          <div class="result-actions">
+            <button class="secondary-button" id="copyButton">
+              <svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="1"/><path d="M16 8V5H5v11h3"/></svg>
+              Copy
+            </button>
+            <button class="secondary-button" id="replaceButton">
+              <svg viewBox="0 0 24 24"><path d="M20 7H7m0 0 3-3M7 7l3 3M4 17h13m0 0-3-3m3 3-3 3"/></svg>
+              Use this prompt
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="insights simple-workflow hidden" id="insights">
+      <div class="insights-heading">
+        <div><span class="step">03</span><h2>What changed</h2></div>
+        <span id="analysisText">6 improvements applied</span>
+      </div>
+      <div class="insight-grid">
+        <div><span class="insight-icon">01</span><strong>Assigned a role</strong><p>Frames the model as a support operations analyst.</p></div>
+        <div><span class="insight-icon">02</span><strong>Defined categories</strong><p>Constrains routing and urgency to valid values.</p></div>
+        <div><span class="insight-icon">03</span><strong>Added reasoning criteria</strong><p>Clarifies how urgency should be assessed.</p></div>
+        <div><span class="insight-icon">04</span><strong>Structured the output</strong><p>Returns predictable JSON for downstream use.</p></div>
+      </div>
+    </section>
+
+    <section class="advanced-workflow hidden" id="advancedWorkflow">
+      <div class="advanced-header">
+        <div>
+          <p class="eyebrow">EVALUATION-DRIVEN OPTIMIZATION</p>
+          <h2>Advanced Prompt Optimization</h2>
+          <p>Compare an original prompt against optimized variants using your examples and evaluation criteria.</p>
+        </div>
+        <span class="async-badge">Asynchronous job</span>
+      </div>
+
+      <div class="advanced-layout">
+        <div class="advanced-form">
+          <div class="advanced-example-picker">
+            <label for="advancedExample">Example</label>
+            <div>
+              <div class="select-wrap">
+                <select id="advancedExample">
+                  <option value="support">Customer support triage</option>
+                  <option value="invoice">Invoice data extraction</option>
+                  <option value="moderation">Content moderation</option>
+                  <option value="feedback">Product feedback analysis</option>
+                </select>
+                <svg viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg>
+              </div>
+              <button class="secondary-button" id="loadAdvancedExample" type="button">Load example</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="advancedJobName">Job name</label>
+            <input id="advancedJobName" value="SupportTriageOptimization" maxlength="100">
+          </div>
+          <div class="field-group">
+            <label for="advancedPrompt">Prompt template</label>
+            <textarea id="advancedPrompt" class="advanced-textarea" spellcheck="false">Review this customer support ticket and return the handling team, urgency, summary, and rationale.
+
+Ticket: {{ticket_text}}</textarea>
+          </div>
+          <div class="field-group">
+            <label for="steeringCriteria">Steering criteria <span>one per line</span></label>
+            <textarea id="steeringCriteria" class="criteria-textarea">Return valid JSON only
+Choose exactly one handling team
+Apply urgency levels consistently
+Base the rationale only on evidence in the ticket</textarea>
+          </div>
+
+          <fieldset class="model-picker">
+            <legend>Models <span>select up to 5</span></legend>
+            <label><input type="checkbox" value="amazon.nova-pro-v1:0" checked><i></i><span>Amazon Nova Pro<small>Current baseline</small></span></label>
+            <label><input type="checkbox" value="amazon.nova-lite-v1:0" checked><i></i><span>Amazon Nova Lite<small>Candidate</small></span></label>
+            <label><input type="checkbox" value="us.anthropic.claude-sonnet-4-6"><i></i><span>Claude Sonnet 4.6<small>US inference profile</small></span></label>
+            <label><input type="checkbox" value="meta.llama3-3-70b-instruct-v1:0"><i></i><span>Llama 3.3 70B<small>Candidate</small></span></label>
+            <label><input type="checkbox" value="mistral.mistral-large-2402-v1:0"><i></i><span>Mistral Large<small>Candidate</small></span></label>
+          </fieldset>
+
+          <div class="sample-heading">
+            <div><strong>Evaluation samples</strong><span>Ground truth guides the optimization loop</span></div>
+            <div class="sample-actions">
+              <span class="sample-count" id="sampleCount">3 / 100</span>
+              <button class="icon-button small" id="addSample" type="button" title="Add sample" aria-label="Add evaluation sample">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button class="icon-button small" id="deleteSample" type="button" title="Delete sample" aria-label="Delete current evaluation sample">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="sample-tabs" id="sampleTabs" role="tablist" aria-label="Evaluation samples"></div>
+          <div class="sample-editor">
+            <div class="field-group">
+              <label for="sampleInput">Input variables <span>JSON object</span></label>
+              <textarea id="sampleInput" class="sample-textarea" spellcheck="false"></textarea>
+            </div>
+            <div class="field-group">
+              <label for="referenceResponse">Reference response</label>
+              <textarea id="referenceResponse" class="sample-textarea" spellcheck="false"></textarea>
+            </div>
+          </div>
+
+          <button class="primary-button advanced-submit" id="advancedSubmit">
+            <svg viewBox="0 0 24 24"><path d="m12 3 1.2 4.8L18 9l-4.8 1.2L12 15l-1.2-4.8L6 9l4.8-1.2L12 3Zm6 11 .7 2.3L21 17l-2.3.7L18 20l-.7-2.3L15 17l2.3-.7L18 14Z"/></svg>
+            <span>Create optimization job</span>
+          </button>
+        </div>
+
+        <aside class="job-panel">
+          <div class="panel-heading">
+            <div><span class="step accent">JOB</span><h2>Optimization run</h2></div>
+            <span class="result-badge" id="advancedStatus">Not started</span>
+          </div>
+          <div class="job-history">
+            <div class="job-history-heading">
+              <strong>Recent jobs</strong>
+              <button class="icon-button small" id="refreshJobHistory" type="button" title="Refresh jobs" aria-label="Refresh job history">
+                <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>
+              </button>
+            </div>
+            <div class="job-history-list" id="jobHistoryList"><span>Loading jobs...</span></div>
+          </div>
+          <div class="job-empty" id="advancedEmpty">
+            <div class="spark-icon">
+              <svg viewBox="0 0 32 32"><path d="m16 3 2.1 8.9L27 14l-8.9 2.1L16 25l-2.1-8.9L5 14l8.9-2.1L16 3Z"/></svg>
+            </div>
+            <h3>Configure and start a job</h3>
+            <p>Bedrock evaluates the original prompt, rewrites it in a feedback loop, and compares each selected model.</p>
+            <dl>
+              <div><dt>Templates</dt><dd>Up to 10</dd></div>
+              <div><dt>Samples</dt><dd>Up to 100 each</dd></div>
+              <div><dt>Models</dt><dd>Up to 5</dd></div>
+            </dl>
+          </div>
+          <div class="job-content hidden" id="advancedJobContent">
+            <div class="job-progress"><i id="jobProgress"></i></div>
+            <span class="job-kicker">ADVANCED PROMPT OPTIMIZATION</span>
+            <h3 id="advancedJobTitle">Optimization job</h3>
+            <code id="advancedJobId"></code>
+            <div class="job-timeline">
+              <div class="done"><i></i><span>Dataset uploaded<small>Private S3 input</small></span></div>
+              <div id="optimizationStep"><i></i><span>Evaluation and optimization<small>15 minutes to several hours</small></span></div>
+              <div id="resultsStep"><i></i><span>Results available<small>Scores, cost and latency</small></span></div>
+            </div>
+            <div class="job-models" id="advancedJobModels"></div>
+            <p class="job-error hidden" id="advancedJobError"></p>
+            <div class="advanced-results hidden" id="advancedResults"></div>
+            <button class="secondary-button refresh-button" id="refreshAdvanced">
+              <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>
+              Refresh status
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="aboutDialog">
+    <button class="dialog-close icon-button" id="closeDialog" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <p class="eyebrow">ABOUT</p>
+    <h2>Amazon Bedrock Prompt Optimization</h2>
+    <p>This demo calls the Bedrock Agents Runtime OptimizePrompt API. When the API is unavailable, it uses a clearly labeled local transformation so the interface remains explorable.</p>
+    <p>Simple optimization is designed for short, English-language prompts and rewrites one prompt for one target model.</p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

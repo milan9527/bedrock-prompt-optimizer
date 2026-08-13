@@ -1,0 +1,9 @@
+__pycache__/
+.deploy/
+.node22-bin/
+bin/
+lib/
+node_modules/
+cdk.out/
+cdk.context.json
+*.pyc
