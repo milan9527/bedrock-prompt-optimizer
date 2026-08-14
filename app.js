@@ -386,7 +386,11 @@ function renderAdvancedJob(data) {
 }
 
 async function refreshAdvancedJob() {
-  if (!advancedJobId) return;
+  if (!advancedJobId) {
+    await loadJobHistory();
+    showToast("Job history refreshed");
+    return;
+  }
   const button = $("#refreshAdvanced");
   button.disabled = true;
   try {
@@ -394,6 +398,8 @@ async function refreshAdvancedJob() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Unable to read job status");
     renderAdvancedJob(data);
+    await loadJobHistory();
+    showToast(`Status refreshed: ${data.status}`);
   } catch (error) {
     showToast(error.message);
   } finally {
@@ -428,7 +434,6 @@ async function loadJobHistory() {
         advancedJobId = job.jobId;
         localStorage.setItem("advancedPromptJobId", advancedJobId);
         await refreshAdvancedJob();
-        await loadJobHistory();
       });
       return button;
     }));

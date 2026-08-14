@@ -174,6 +174,20 @@ class DemoHandler(SimpleHTTPRequestHandler):
                 "steeringCriteria": criteria,
                 "evaluationSamples": normalized_samples,
             }
+            model_configurations = []
+            for model_id in model_ids:
+                inference_config = {
+                    "maxTokens": 1024,
+                    "temperature": 0.2,
+                }
+                if "anthropic.claude" not in model_id:
+                    inference_config["topP"] = 0.9
+                model_configurations.append(
+                    {
+                        "modelId": model_id,
+                        "inferenceConfig": inference_config,
+                    }
+                )
 
             s3 = boto3.client("s3", region_name=REGION)
             s3.put_object(
@@ -194,17 +208,7 @@ class DemoHandler(SimpleHTTPRequestHandler):
                 clientToken=str(uuid.uuid4()),
                 inputConfig={"s3Uri": f"s3://{ADVANCED_BUCKET}/{job_key}"},
                 outputConfig={"s3Uri": f"s3://{ADVANCED_BUCKET}/{output_prefix}"},
-                modelConfigurations=[
-                    {
-                        "modelId": model_id,
-                        "inferenceConfig": {
-                            "maxTokens": 1024,
-                            "temperature": 0.2,
-                            "topP": 0.9,
-                        },
-                    }
-                    for model_id in model_ids
-                ],
+                modelConfigurations=model_configurations,
                 tags=[{"key": "Application", "value": "PromptOptimizerDemo"}],
             )
             job_arn = response["jobArn"]
@@ -254,7 +258,7 @@ class DemoHandler(SimpleHTTPRequestHandler):
                 "creationTime": response.get("creationTime"),
                 "lastModifiedTime": response.get("lastModifiedTime"),
             }
-            if response["jobStatus"] in ("Completed", "PartiallyCompleted"):
+            if response["jobStatus"] in ("Completed", "PartiallyCompleted", "Failed"):
                 output_uri = response["outputConfig"]["s3Uri"]
                 prefix = output_uri.split("/", 3)[3] if "/" in output_uri[5:] else ""
                 s3 = boto3.client("s3", region_name=REGION)
